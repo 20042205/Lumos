@@ -1,0 +1,5 @@
+AI Agent 如何重构个人生产力
+
+在当今的数字化办公环境中，AI Agent (人工智能代理) 正在从简单的对话工具演变为复杂任务的执行者。Traditional workflows often rely on manual context-switching, which significantly drains cognitive resources. 这种频繁的上下文切换会导致“认知负荷”过重，而宁静技术 (Calm Technology) 的核心目标就是减少这种侵入性。
+
+通过将 AI Agent 集成到个人工作流中，我们可以实现一种“隐形”的辅助。For instance, when an agent autonomously categorizes incoming files and pre-drafts responses based on priority, the user can maintain a state of "Flow" (心流). 这种认知增强不仅提升了效率，更重塑了人类与工具的关系。We are moving from a "Tool-User" relationship to a "Partner-Collaborator" model. 这种转变对于多型人格（Multiple Personality Types）的用户尤为重要，因为每个人处理信息的方式和节奏截然不同。

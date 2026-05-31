@@ -1,0 +1,362 @@
+[
+  {
+    "file_index": 0,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/audio/sample.wav",
+    "name": "sample.wav",
+    "summary": ""
+  },
+  {
+    "file_index": 1,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/audio/stable_audio.wav",
+    "name": "稳定音频",
+    "summary": "无歌词或旋律信息的音频文件"
+  },
+  {
+    "file_index": 2,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/code/inventory_manager.py",
+    "name": "库存管理",
+    "summary": "计算剩余咖啡豆可支持的天数"
+  },
+  {
+    "file_index": 3,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/code/sample.ino",
+    "name": "光效控制主程序",
+    "summary": "使用ESP32-S3和WS2812B实现待机呼吸、冷蓝流水和脉冲闪烁三种光效模式。"
+  },
+  {
+    "file_index": 4,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/code/sample.py",
+    "name": "颗粒度控制",
+    "summary": "定义了HDBSCAN颗粒度参数并执行聚类"
+  },
+  {
+    "file_index": 5,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/1.png",
+    "name": "户外运动准备",
+    "summary": "图中展示一个人在公园长椅上系鞋带的场景，背景为模糊的自然环境，光线明亮。"
+  },
+  {
+    "file_index": 6,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/2.png",
+    "name": "重叠线性图表",
+    "summary": "两图描绘趋势或进展，采用蓝色和绿色象征成长与环境影响。"
+  },
+  {
+    "file_index": 7,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/3.png",
+    "name": "脑电波可视化",
+    "summary": "展示了不同状态下的脑电波图形结果，并与注意力和冥想等状态关联。"
+  },
+  {
+    "file_index": 8,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/4.png",
+    "name": "蒸蔬菜",
+    "summary": "一幅展示木质表面上蒸蔬菜的画作，捕捉日常生活瞬间，突出食材新鲜与简单摆设。"
+  },
+  {
+    "file_index": 9,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/5.png",
+    "name": "陶瓷杯静物画",
+    "summary": "画面展示一个装满热饮料的陶瓷杯在木质表面上，蒸汽升起，背景虚化似家庭环境。"
+  },
+  {
+    "file_index": 10,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/6.png",
+    "name": "BIOS界面",
+    "summary": "展示计算机BIOS界面，处于加载模式选择阶段。"
+  },
+  {
+    "file_index": 11,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/7.png",
+    "name": "米白色现代雕塑",
+    "summary": "展示一个由两块大石头组成的单色米白色现代雕塑，在极简主义环境中静置，自然光线下形成独特光影效果。"
+  },
+  {
+    "file_index": 12,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/01.txt",
+    "name": "图像识别进展",
+    "summary": "深度学习模型尤其是卷积神经网络在图像识别中大幅提高分类准确性。"
+  },
+  {
+    "file_index": 13,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/02.txt",
+    "name": "生成式AI",
+    "summary": "大型语言模型改变内容创作，能写诗编代码，提升生产力。"
+  },
+  {
+    "file_index": 14,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/03.txt",
+    "name": "算力与AI",
+    "summary": "文章探讨了算力尤其是GPU性能提升对训练超大规模人工智能模型的影响。"
+  },
+  {
+    "file_index": 15,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/04.txt",
+    "name": "自动驾驶系统",
+    "summary": "利用激光雷达和摄像头进行多传感器融合，保障复杂路况下的行车安全。"
+  },
+  {
+    "file_index": 16,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/05.txt",
+    "name": "红烧肉做法",
+    "summary": "选用上等五花肉，慢火细炖，呈现肥而不腻、糖色红润的正宗红烧肉。"
+  },
+  {
+    "file_index": 17,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/06.txt",
+    "name": "面包发酵",
+    "summary": "精确控制温度和湿度对于制作松软有弹性的面包至关重要。"
+  },
+  {
+    "file_index": 18,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/07.txt",
+    "name": "川菜特色",
+    "summary": "川菜以麻辣鲜香著称，花椒与辣椒的碰撞产生了独特的味觉体验。"
+  },
+  {
+    "file_index": 19,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/08.txt",
+    "name": "手工水饺秘诀",
+    "summary": "制作手工水饺的关键在于劲道面皮和鲜嫩馅料，煮时需点三次冷水。"
+  },
+  {
+    "file_index": 20,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/09.txt",
+    "name": "篮球准绝杀",
+    "summary": "控卫通过变向突破并在三分线外投进准绝杀球。"
+  },
+  {
+    "file_index": 21,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/10.txt",
+    "name": "马拉松比赛",
+    "summary": "马拉松不仅是体能测试，也是意志力锻炼，需合理分配体力以完赛。"
+  },
+  {
+    "file_index": 22,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/11.txt",
+    "name": "游泳锻炼",
+    "summary": "游泳能增强心肺功能并塑形。"
+  },
+  {
+    "file_index": 23,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/12.txt",
+    "name": "网球公开赛",
+    "summary": "草地球场上，球速极快，要求球员有敏捷反应和强大的底线防守能力。"
+  },
+  {
+    "file_index": 24,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/13.txt",
+    "name": "印象派绘画",
+    "summary": "印象派画家注重光影变化和瞬间视觉感受，莫奈的《日出》是其经典作品之一。"
+  },
+  {
+    "file_index": 25,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/14.txt",
+    "name": "极简主义设计",
+    "summary": "通过简洁的线条和中性色彩创造宁静高级的空间感。"
+  },
+  {
+    "file_index": 26,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/15.txt",
+    "name": "水墨画艺术",
+    "summary": "利用墨色变化表现万物神韵的独特东方艺术形式，充满意境美。"
+  },
+  {
+    "file_index": 27,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/16.txt",
+    "name": "平面设计排版",
+    "summary": "合理运用留白与字体选择提高信息传递效率。"
+  },
+  {
+    "file_index": 28,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/17.txt",
+    "name": "股市分析",
+    "summary": "股票市场波动受多重因素影响，需结合宏观经济数据与公司财报进行风险控制。"
+  },
+  {
+    "file_index": 29,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/18.txt",
+    "name": "资产配置",
+    "summary": "通过分散投资于债券、黄金和基金来保障流动性和获取收益。"
+  },
+  {
+    "file_index": 30,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/19.txt",
+    "name": "降准释流动",
+    "summary": "央行宣布降低存款准备金率以释放流动性，有利于缓解中小企业融资难题。"
+  },
+  {
+    "file_index": 31,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/20.txt",
+    "name": "创业板行情",
+    "summary": "创业板指数震荡上行，新能源与半导体板块活跃"
+  },
+  {
+    "file_index": 32,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/21.txt",
+    "name": "AI代理与生产力",
+    "summary": "AI Agent 在数字化办公中的应用减少了认知负荷，实现了更高效的工作流程，促进了人机协作。"
+  },
+  {
+    "file_index": 33,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/22.txt",
+    "name": "咖啡精品化趋势",
+    "summary": "第三次咖啡浪潮推动了对原产地、加工方法和风味的关注，使精品咖啡成为主流，年轻消费者更加注重可持续性和公平贸易。"
+  },
+  {
+    "file_index": 34,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/23.txt",
+    "name": "自然处方与健康",
+    "summary": "研究显示，引入绿色空间和自然元素可以减轻城市居民的压力和焦虑。"
+  },
+  {
+    "file_index": 35,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/24.txt",
+    "name": "工作流自动化",
+    "summary": "宁静技术通过AI Agent预处理信息流，实现后台静默运行，减少认知损耗。"
+  },
+  {
+    "file_index": 36,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/25.txt",
+    "name": "咖啡烘焙",
+    "summary": "探讨烘焙过程中的温度控制及其对酸度、苦味和坚果巧克力风味的影响。"
+  },
+  {
+    "file_index": 37,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/26.txt",
+    "name": "城市社区生物多样性",
+    "summary": "研究通过种植原生植物和建设微型湿地提升城市社区生物多样性和居民健康。"
+  },
+  {
+    "file_index": 38,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/27.txt",
+    "name": "多型人格与交互",
+    "summary": "分析不同性格特质用户在数字工具中的反应差异，并强调设计需具备自适应能力。"
+  },
+  {
+    "file_index": 39,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/28.txt",
+    "name": "智能化办公",
+    "summary": "未来的办公软件将成为具备感知能力的生态系统，自动整理相关资料，解放双手。"
+  },
+  {
+    "file_index": 40,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/29.txt",
+    "name": "平静计算",
+    "summary": "平静计算是指不占据主要注意力的技术，通过尊重人类认知极限来设计界面，从而与数字环境建立更加和谐的关系。"
+  },
+  {
+    "file_index": 41,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/30.txt",
+    "name": "意式咖啡提取",
+    "summary": "通过精确控制研磨度、水温和压力来提取可溶性固体和油脂，形成丰富的Crema。"
+  },
+  {
+    "file_index": 42,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/31.txt",
+    "name": "AI个人助手",
+    "summary": "现代AI代理能够处理多步推理和自主执行任务，不仅回答问题还能管理日程、调试代码片段并生成个性化新闻摘要。"
+  },
+  {
+    "file_index": 43,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/32.txt",
+    "name": "城市生态系统",
+    "summary": "通过整合绿色基础设施，可持续景观设计能增强气候韧性，减少热岛效应并提供生态服务和心理恢复。"
+  },
+  {
+    "file_index": 44,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/33.txt",
+    "name": "人机交互增强",
+    "summary": "通过高级传感器和机器学习算法，设备可以解读微妙线索并提供上下文辅助，旨在使技术成为人类思维的自然延伸。"
+  },
+  {
+    "file_index": 45,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/roasting_guide.txt",
+    "name": "咖啡烘焙指南",
+    "summary": "介绍了咖啡的三种烘焙程度：浅、中、深烘焙及其特点。"
+  },
+  {
+    "file_index": 46,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/pdf/sample.pdf",
+    "name": "PDF提取器",
+    "summary": "介绍了PdfExtractor工具及其使用的技术如bge-m3、HDBSCAN和UMAP。"
+  },
+  {
+    "file_index": 47,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/pdf/user_manual.pdf",
+    "name": "咖啡机手册",
+    "summary": "介绍如何使用咖啡机制作咖啡，包括加水、放咖啡粉和启动设备。"
+  },
+  {
+    "file_index": 48,
+    "path": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/urls.txt",
+    "name": "宁静科技",
+    "summary": "介绍宁静科技及其相关网站和竞品如Notion、Obsidian等。"
+  },
+  {
+    "file_index": 49,
+    "path": "https://en.wikipedia.org/wiki/Calm_technology",
+    "name": "平静科技",
+    "summary": "平静科技是一种信息技术，其交互设计使技术信息主要在用户的边缘注意中，只有在需要时才会吸引用户中心注意力。"
+  },
+  {
+    "file_index": 50,
+    "path": "https://calmtech.com",
+    "name": "产品界面与通知设计",
+    "summary": "文章探讨了如何通过合理布局用户界面组件和减少不必要的通知来实现平和技术原则，从而提升用户体验。"
+  },
+  {
+    "file_index": 51,
+    "path": "https://www.notion.so",
+    "name": "工作协作平台",
+    "summary": "整合工具与团队，提升工作效率，减少使用工具数量。"
+  },
+  {
+    "file_index": 52,
+    "path": "https://obsidian.md",
+    "name": "Obsidian笔记",
+    "summary": "Obsidian是一款灵活的免费应用，可用于个人笔记、日记、知识库和项目管理，将笔记转化为在线维基或知识基地。"
+  },
+  {
+    "file_index": 53,
+    "path": "https://zh.wikipedia.org/wiki/%E5%92%96%E5%95%A1%E6%96%87%E5%8C%96",
+    "name": "咖啡文化",
+    "summary": "围绕咖啡消费的传统和社会行为及其全球传播和演变历史。"
+  },
+  {
+    "file_index": 54,
+    "path": "https://zh.wikipedia.org/wiki/%E4%BD%93%E8%82%B2%E8%BF%90%E5%8A%A8",
+    "name": "体育运动",
+    "summary": "体育运动是通过身体锻炼和竞技比赛增强体质、提高技术的社会活动，涵盖多种竞技性身体运动。"
+  },
+  {
+    "file_index": 55,
+    "path": "https://zh.wikipedia.org/wiki/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%B7%A5%E6%99%BA%E6%85%A7",
+    "name": "通用人工智慧",
+    "summary": "通用人工智能是指能够执行人类或其他动物能完成的任何智力任务的人工智能模型，涉及强AI与弱AI的研究与发展。"
+  },
+  {
+    "file_index": 56,
+    "path": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E6%B4%B2%E4%B8%AD%E4%B8%96%E7%BA%AA%E7%BE%8E%E6%9C%AF",
+    "name": "欧洲中世纪美术",
+    "summary": "欧洲中世纪美术涵盖了从5世纪到16世纪初的艺术作品，包括雕塑、泥金写本等，这些作品反映了古典艺术、基督教艺术和蛮族艺术的融合。"
+  },
+  {
+    "file_index": 57,
+    "path": "https://zh.wikipedia.org/wiki/工业设计",
+    "name": "工业设计",
+    "summary": "工业设计是基于工学、美学和经济学对产品进行的整体外观、功能及生产流程的设计，旨在提高产品的可用性与价值。"
+  },
+  {
+    "file_index": 58,
+    "path": "https://github.com/ngl567/CookBook-KG",
+    "name": "中式菜谱知识图谱",
+    "summary": "构建了爱食光知识图谱系统，实现菜品知识可视化、智能问答等功能，支持不同制作版本查询和原料关联搜索。"
+  },
+  {
+    "file_index": 59,
+    "path": "https://github.com/qweasdq21/-Spirograph-WDT",
+    "name": "Moonraker Spirograph",
+    "summary": "该文件介绍了一款用于浓缩咖啡艺术的3D打印设备Moonraker Spirograph的设计和制作过程，强调了其独特的结构与巧思。"
+  }
+]

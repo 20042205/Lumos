@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMOS · 知识宇宙</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════════════════════
+   CALM TECHNOLOGY · 宁静认知系统
+   深空背景 · 极光晕影 · 呼吸脉冲 · 柔和过渡
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --space-deep: #050410;
+  --space-mid: #0a0918;
+  --aurora-warm: rgba(232,153,90,0.28);
+  --aurora-cool: rgba(122,181,204,0.22);
+  --aurora-green: rgba(143,191,138,0.14);
+  --aurora-purple: rgba(184,159,212,0.20);
+  --aurora-magenta: rgba(216,108,168,0.18);
+  --text-primary: #e4e0d8;
+  --text-muted: #78746e;
+  --text-dim: #3d3a35;
+  --border-ghost: rgba(255,255,255,0.04);
+  --card-bg: rgba(10,9,24,0.85);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(122,181,204,0.07), transparent 42%),
+    radial-gradient(ellipse at 82% 18%, rgba(184,159,212,0.08), transparent 38%),
+    radial-gradient(ellipse at 20% 88%, rgba(232,153,90,0.05), transparent 40%),
+    radial-gradient(ellipse at 86% 80%, rgba(216,108,168,0.05), transparent 36%),
+    var(--space-deep);
+  width:100vw;height:100vh;overflow:hidden;
+  font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;
+  color:var(--text-primary);
+}
+
+/* ── 原版动效：呼吸脉冲 ──────────────────────────────── */
+@keyframes breathe{
+  0%,100%{opacity:0.10;r:9}
+  50%{opacity:0.38;r:15}
+}
+@keyframes breatheBright{
+  0%,100%{opacity:0.18;r:13}
+  50%{opacity:0.55;r:22}
+}
+@keyframes breatheCenter{
+  0%,100%{opacity:0.25;r:16}
+  50%{opacity:0.65;r:28}
+}
+.breathe-ring{fill:none;animation:breathe 3.2s ease-in-out infinite}
+.breathe-ring-bright{fill:none;animation:breatheBright 2.8s ease-in-out infinite}
+.breathe-ring-center{fill:none;animation:breatheCenter 2.4s ease-in-out infinite}
+
+/* ── 原版动效：流光线 ────────────────────────────────── */
+@keyframes flow{to{stroke-dashoffset:-20}}
+.link-intra{animation:flow 1.8s linear infinite}
+.link-inter{animation:flow 2.6s linear infinite}
+.link-inter-glow{filter:drop-shadow(0 0 3px rgba(122,181,204,.35));animation:flow 3.2s linear infinite}
+
+/* ── 原版动效：信号粒子 ──────────────────────────────── */
+.signal-dot{filter:drop-shadow(0 0 6px rgba(155,214,234,.95))}
+@keyframes sparkle{0%,100%{opacity:.15}50%{opacity:1}}
+.sparkle-dot{animation:sparkle 1.6s ease-in-out infinite}
+
+/* ── 宁静过渡系统 ──────────────────────────────────── */
+#graph-container{
+  position:fixed;inset:0;width:100vw;height:100vh;
+  overflow:hidden;
+}
+#graph-container svg{
+  position:absolute;top:0;left:0;
+  width:100vw;height:100vh;display:block;
+}
+
+/* ── 工具提示 ──────────────────────────────────────── */
+#tooltip{
+  position:fixed;background:rgba(14,12,24,0.94);
+  border:1px solid rgba(255,255,255,0.07);border-radius:10px;
+  padding:12px 16px;pointer-events:none;opacity:0;
+  transition:opacity 0.3s cubic-bezier(0.4,0,0.2,1);
+  max-width:300px;z-index:100;color:var(--text-primary);font-size:13px;
+  line-height:1.6;box-shadow:0 4px 24px rgba(0,0,0,0.5);
+  backdrop-filter:blur(16px);
+}
+#tooltip.visible{opacity:1}
+
+/* ── 左下角图例 ────────────────────────────────────── */
+#legend{
+  position:fixed;bottom:24px;left:24px;z-index:50;min-width:130px;
+  background:var(--card-bg);border:1px solid var(--border-ghost);
+  border-radius:10px;padding:10px 14px;backdrop-filter:blur(12px);
+}
+.legend-item{
+  display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;
+  font-size:11px;color:var(--text-primary);cursor:pointer;
+  transition:all 0.4s cubic-bezier(0.4,0,0.2,1);user-select:none;
+}
+.legend-item:hover{background:rgba(255,255,255,0.03)}
+.legend-item.muted{color:var(--text-dim)}
+.legend-item.muted .legend-dot{filter:grayscale(1);opacity:0.2}
+.legend-dot{width:9px;height:9px;border-radius:50%;
+  transition:all 0.4s cubic-bezier(0.4,0,0.2,1);flex-shrink:0}
+.legend-check{font-size:9px;opacity:0.5;transition:opacity 0.4s}
+.legend-item.muted .legend-check{opacity:0.15}
+
+/* ── 时间轴渐变条 ──────────────────────────────────── */
+#time-gradient{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  display:none;align-items:center;gap:14px;z-index:45;
+  background:var(--card-bg);border:1px solid var(--border-ghost);
+  border-radius:20px;padding:6px 20px;font-size:10px;color:var(--text-muted);
+  backdrop-filter:blur(8px);
+}
+#time-gradient .gradient-bar{
+  width:220px;height:3px;border-radius:2px;
+  background:linear-gradient(to right,#3a3050,#5a4a7a,#8a5a80,#c87840,#e8995a);
+}
+
+/* ── 模式指示器 ────────────────────────────────────── */
+#mode-indicator{
+  position:fixed;top:16px;right:16px;z-index:55;
+  font-size:10px;font-family:'JetBrains Mono',monospace;
+  color:var(--text-dim);opacity:0;pointer-events:none;
+  transition:opacity 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+#mode-indicator.show{opacity:0.3}
+
+/* ── 节点状态 ──────────────────────────────────────── */
+.node-muted .node-shape{opacity:0.08!important;transition:opacity 0.6s cubic-bezier(0.4,0,0.2,1)}
+.node-muted .node-label{opacity:0.06!important;transition:opacity 0.6s cubic-bezier(0.4,0,0.2,1)}
+
+/* ── Focus 信息面板 ────────────────────────────────── */
+#focus-panel{
+  position:fixed;top:32px;left:32px;z-index:60;
+  width:340px;max-width:calc(100vw - 64px);
+  background:linear-gradient(180deg,rgba(14,12,24,0.92),rgba(10,9,18,0.88));
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:14px;
+  padding:22px 22px 20px;
+  backdrop-filter:blur(20px);
+  color:var(--text-primary);
+  font-size:12.5px;line-height:1.6;
+  box-shadow:0 8px 32px rgba(0,0,0,0.45);
+  opacity:0;transform:translateX(-12px);pointer-events:none;
+  transition:opacity 0.5s cubic-bezier(0.4,0,0.2,1),transform 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+#focus-panel.show{opacity:1;transform:translateX(0);pointer-events:auto}
+#focus-panel .fp-title{
+  font-size:17px;font-weight:500;color:var(--text-primary);
+  line-height:1.35;margin-bottom:10px;word-break:break-word;
+}
+#focus-panel .fp-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:9999px;font-size:10.5px;
+  font-family:'Barlow','Noto Sans SC',sans-serif;
+  border:1px solid rgba(255,255,255,0.08);
+  letter-spacing:0.3px;
+}
+#focus-panel .fp-badge-dot{width:6px;height:6px;border-radius:50%}
+#focus-panel .fp-summary{
+  margin-top:14px;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  color:var(--text-primary);opacity:0.78;font-size:12px;line-height:1.7;
+  max-height:140px;overflow-y:auto;
+}
+#focus-panel .fp-summary::-webkit-scrollbar{width:3px}
+#focus-panel .fp-summary::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+#focus-panel .fp-stats{
+  margin-top:14px;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+}
+#focus-panel .fp-stat-label{font-size:10px;color:var(--text-muted);margin-bottom:3px}
+#focus-panel .fp-stat-value{
+  font-size:14px;color:var(--text-primary);font-family:'Barlow',sans-serif;
+}
+#focus-panel .fp-related{
+  margin-top:14px;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,0.05);
+}
+#focus-panel .fp-related-title{
+  font-size:10.5px;color:var(--text-muted);letter-spacing:0.4px;margin-bottom:8px;
+}
+#focus-panel .fp-related-item{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 8px;margin:0 -8px;border-radius:6px;
+  cursor:pointer;transition:background 0.25s cubic-bezier(0.4,0,0.2,1);
+  font-size:11.5px;color:var(--text-primary);
+}
+#focus-panel .fp-related-item:hover{background:rgba(255,255,255,0.04)}
+#focus-panel .fp-related-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+#focus-panel .fp-related-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#focus-panel .fp-related-score{font-size:10px;color:var(--text-muted);font-family:'Barlow'}
+#focus-panel .fp-source{
+  margin-top:14px;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  font-size:10.5px;color:var(--text-muted);
+  font-family:'JetBrains Mono',monospace;
+  word-break:break-all;line-height:1.5;
+}
+</style></head><body>
+<div id="graph-container"></div>
+<div id="legend"></div>
+<div id="tooltip"></div>
+<div id="time-gradient"><span>30天前</span><div class="gradient-bar"></div><span>今日</span></div>
+<div id="mode-indicator"></div>
+<div id="focus-panel"></div>
+<script>
+(function(){
+// ══════════════════════════════════════════════════════════════
+// DATA & STATE
+// ══════════════════════════════════════════════════════════════
+const NODES = [{"id": 0, "name": "sample.wav", "modality": "audio", "summary": "暂无摘要", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/audio/sample.wav", "cluster": 2, "color": "#8FBF8A", "x": -2.309443235397339, "y": 14.493224143981934, "clicks": 4, "isNoise": false, "symbol": "star", "mtime": "2026-05-16T01:38:54.861342"}, {"id": 1, "name": "稳定音频", "modality": "audio", "summary": "无歌词或旋律信息的音频文件", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/audio/stable_audio.wav", "cluster": 2, "color": "#8FBF8A", "x": -3.0870776176452637, "y": 15.199557304382324, "clicks": 1, "isNoise": false, "symbol": "star", "mtime": "2026-05-04T01:38:54.861342"}, {"id": 2, "name": "库存管理", "modality": "code", "summary": "计算剩余咖啡豆可支持的天数", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/code/inventory_manager.py", "cluster": 0, "color": "#E8995A", "x": 0.29474952816963196, "y": 11.610600471496582, "clicks": 1, "isNoise": false, "symbol": "cross", "mtime": "2026-05-03T01:38:54.861342"}, {"id": 3, "name": "光效控制主程序", "modality": "code", "summary": "使用ESP32-S3和WS2812B实现待机呼吸、冷蓝流水和脉冲闪烁三种光效模式。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/code/sample.ino", "cluster": 2, "color": "#8FBF8A", "x": -1.2671805620193481, "y": 14.57690143585205, "clicks": 4, "isNoise": false, "symbol": "cross", "mtime": "2026-05-05T01:38:54.861342"}, {"id": 4, "name": "颗粒度控制", "modality": "code", "summary": "定义了HDBSCAN颗粒度参数并执行聚类", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/code/sample.py", "cluster": 2, "color": "#8FBF8A", "x": -0.8828805088996887, "y": 13.976624488830566, "clicks": 0, "isNoise": false, "symbol": "cross", "mtime": "2026-04-15T01:38:54.861342"}, {"id": 5, "name": "户外运动准备", "modality": "image", "summary": "图中展示一个人在公园长椅上系鞋带的场景，背景为模糊的自然环境，光线明亮。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/1.png", "cluster": 3, "color": "#B89FD4", "x": -3.6096742153167725, "y": 14.183423042297363, "clicks": 0, "isNoise": false, "symbol": "triangle", "mtime": "2026-04-23T01:38:54.861342"}, {"id": 6, "name": "重叠线性图表", "modality": "image", "summary": "两图描绘趋势或进展，采用蓝色和绿色象征成长与环境影响。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/2.png", "cluster": 4, "color": "#E8C85A", "x": -2.540539026260376, "y": 15.298910140991211, "clicks": 0, "isNoise": false, "symbol": "triangle", "mtime": "2026-04-03T01:38:54.861342"}, {"id": 7, "name": "脑电波可视化", "modality": "image", "summary": "展示了不同状态下的脑电波图形结果，并与注意力和冥想等状态关联。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/3.png", "cluster": 3, "color": "#B89FD4", "x": -3.4975433349609375, "y": 14.793485641479492, "clicks": 14, "isNoise": false, "symbol": "triangle", "mtime": "2026-03-31T01:38:54.861342"}, {"id": 8, "name": "蒸蔬菜", "modality": "image", "summary": "一幅展示木质表面上蒸蔬菜的画作，捕捉日常生活瞬间，突出食材新鲜与简单摆设。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/4.png", "cluster": 3, "color": "#B89FD4", "x": -3.4261488914489746, "y": 13.381841659545898, "clicks": 0, "isNoise": false, "symbol": "triangle", "mtime": "2026-04-05T01:38:54.861342"}, {"id": 9, "name": "陶瓷杯静物画", "modality": "image", "summary": "画面展示一个装满热饮料的陶瓷杯在木质表面上，蒸汽升起，背景虚化似家庭环境。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/5.png", "cluster": 3, "color": "#B89FD4", "x": -2.8795721530914307, "y": 13.724932670593262, "clicks": 0, "isNoise": false, "symbol": "triangle", "mtime": "2026-04-04T01:38:54.861342"}, {"id": 10, "name": "BIOS界面", "modality": "image", "summary": "展示计算机BIOS界面，处于加载模式选择阶段。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/6.png", "cluster": 2, "color": "#8FBF8A", "x": -1.896444320678711, "y": 14.370295524597168, "clicks": 1, "isNoise": false, "symbol": "triangle", "mtime": "2026-03-23T01:38:54.861342"}, {"id": 11, "name": "米白色现代雕塑", "modality": "image", "summary": "展示一个由两块大石头组成的单色米白色现代雕塑，在极简主义环境中静置，自然光线下形成独特光影效果。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/image/7.png", "cluster": 3, "color": "#B89FD4", "x": -4.285094261169434, "y": 14.260276794433594, "clicks": 0, "isNoise": false, "symbol": "triangle", "mtime": "2026-03-17T01:38:54.861342"}, {"id": 12, "name": "图像识别进展", "modality": "note", "summary": "深度学习模型尤其是卷积神经网络在图像识别中大幅提高分类准确性。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/01.txt", "cluster": 6, "color": "#7AB5A8", "x": -0.4437299370765686, "y": 18.487524032592773, "clicks": 15, "isNoise": false, "symbol": "square", "mtime": "2026-03-18T01:38:54.861342"}, {"id": 13, "name": "生成式AI", "modality": "note", "summary": "大型语言模型改变内容创作，能写诗编代码，提升生产力。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/02.txt", "cluster": 6, "color": "#7AB5A8", "x": -1.4754360914230347, "y": 18.53777503967285, "clicks": 7, "isNoise": false, "symbol": "square", "mtime": "2026-04-08T01:38:54.861342"}, {"id": 14, "name": "算力与AI", "modality": "note", "summary": "文章探讨了算力尤其是GPU性能提升对训练超大规模人工智能模型的影响。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/03.txt", "cluster": 6, "color": "#7AB5A8", "x": -0.8159968852996826, "y": 18.63027000427246, "clicks": 15, "isNoise": false, "symbol": "square", "mtime": "2026-03-27T01:38:54.861342"}, {"id": 15, "name": "自动驾驶系统", "modality": "note", "summary": "利用激光雷达和摄像头进行多传感器融合，保障复杂路况下的行车安全。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/04.txt", "cluster": 2, "color": "#8FBF8A", "x": -0.21541371941566467, "y": 17.253814697265625, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-03-10T01:38:54.861342"}, {"id": 16, "name": "红烧肉做法", "modality": "note", "summary": "选用上等五花肉，慢火细炖，呈现肥而不腻、糖色红润的正宗红烧肉。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/05.txt", "cluster": 0, "color": "#E8995A", "x": -1.468266248703003, "y": 12.435757637023926, "clicks": 5, "isNoise": false, "symbol": "square", "mtime": "2026-03-31T01:38:54.861342"}, {"id": 17, "name": "面包发酵", "modality": "note", "summary": "精确控制温度和湿度对于制作松软有弹性的面包至关重要。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/06.txt", "cluster": 0, "color": "#E8995A", "x": 0.3848649263381958, "y": 12.987778663635254, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-03-27T01:38:54.861342"}, {"id": 18, "name": "川菜特色", "modality": "note", "summary": "川菜以麻辣鲜香著称，花椒与辣椒的碰撞产生了独特的味觉体验。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/07.txt", "cluster": 0, "color": "#E8995A", "x": -2.0884621143341064, "y": 12.555131912231445, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-02-25T01:38:54.861342"}, {"id": 19, "name": "手工水饺秘诀", "modality": "note", "summary": "制作手工水饺的关键在于劲道面皮和鲜嫩馅料，煮时需点三次冷水。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/08.txt", "cluster": 0, "color": "#E8995A", "x": -0.7380990982055664, "y": 12.611103057861328, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-03-08T01:38:54.861342"}, {"id": 20, "name": "篮球准绝杀", "modality": "note", "summary": "控卫通过变向突破并在三分线外投进准绝杀球。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/09.txt", "cluster": 4, "color": "#E8C85A", "x": -0.5068227648735046, "y": 15.140685081481934, "clicks": 33, "isNoise": false, "symbol": "square", "mtime": "2026-02-18T01:38:54.861342"}, {"id": 21, "name": "马拉松比赛", "modality": "note", "summary": "马拉松不仅是体能测试，也是意志力锻炼，需合理分配体力以完赛。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/10.txt", "cluster": 4, "color": "#E8C85A", "x": -0.02971620485186577, "y": 15.839097023010254, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-03-13T01:38:54.861342"}, {"id": 22, "name": "游泳锻炼", "modality": "note", "summary": "游泳能增强心肺功能并塑形。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/11.txt", "cluster": 4, "color": "#E8C85A", "x": -0.7450106143951416, "y": 15.883949279785156, "clicks": 21, "isNoise": false, "symbol": "square", "mtime": "2026-03-13T01:38:54.861342"}, {"id": 23, "name": "网球公开赛", "modality": "note", "summary": "草地球场上，球速极快，要求球员有敏捷反应和强大的底线防守能力。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/12.txt", "cluster": 4, "color": "#E8C85A", "x": 0.14006827771663666, "y": 15.087385177612305, "clicks": 5, "isNoise": false, "symbol": "square", "mtime": "2026-02-14T01:38:54.861342"}, {"id": 24, "name": "印象派绘画", "modality": "note", "summary": "印象派画家注重光影变化和瞬间视觉感受，莫奈的《日出》是其经典作品之一。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/13.txt", "cluster": 3, "color": "#B89FD4", "x": -4.818490505218506, "y": 13.271733283996582, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-02-15T01:38:54.861342"}, {"id": 25, "name": "极简主义设计", "modality": "note", "summary": "通过简洁的线条和中性色彩创造宁静高级的空间感。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/14.txt", "cluster": 3, "color": "#B89FD4", "x": -4.22161340713501, "y": 15.468475341796875, "clicks": 19, "isNoise": false, "symbol": "square", "mtime": "2026-02-10T01:38:54.861342"}, {"id": 26, "name": "水墨画艺术", "modality": "note", "summary": "利用墨色变化表现万物神韵的独特东方艺术形式，充满意境美。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/15.txt", "cluster": 3, "color": "#B89FD4", "x": -4.2848052978515625, "y": 13.364646911621094, "clicks": 6, "isNoise": false, "symbol": "square", "mtime": "2026-01-31T01:38:54.861342"}, {"id": 27, "name": "平面设计排版", "modality": "note", "summary": "合理运用留白与字体选择提高信息传递效率。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/16.txt", "cluster": 5, "color": "#CC7A7A", "x": -2.694143056869507, "y": 16.664268493652344, "clicks": 25, "isNoise": false, "symbol": "square", "mtime": "2026-01-30T01:38:54.861342"}, {"id": 28, "name": "股市分析", "modality": "note", "summary": "股票市场波动受多重因素影响，需结合宏观经济数据与公司财报进行风险控制。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/17.txt", "cluster": 1, "color": "#7AB5CC", "x": 1.0667463541030884, "y": 16.404197692871094, "clicks": 17, "isNoise": false, "symbol": "square", "mtime": "2026-02-18T01:38:54.861342"}, {"id": 29, "name": "资产配置", "modality": "note", "summary": "通过分散投资于债券、黄金和基金来保障流动性和获取收益。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/18.txt", "cluster": 1, "color": "#7AB5CC", "x": 0.8589286804199219, "y": 15.700106620788574, "clicks": 1, "isNoise": false, "symbol": "square", "mtime": "2026-01-24T01:38:54.861342"}, {"id": 30, "name": "降准释流动", "modality": "note", "summary": "央行宣布降低存款准备金率以释放流动性，有利于缓解中小企业融资难题。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/19.txt", "cluster": 1, "color": "#7AB5CC", "x": 1.289265751838684, "y": 15.373733520507812, "clicks": 16, "isNoise": false, "symbol": "square", "mtime": "2026-01-22T01:38:54.861342"}, {"id": 31, "name": "创业板行情", "modality": "note", "summary": "创业板指数震荡上行，新能源与半导体板块活跃", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/20.txt", "cluster": 1, "color": "#7AB5CC", "x": 1.4176548719406128, "y": 16.027891159057617, "clicks": 2, "isNoise": false, "symbol": "square", "mtime": "2026-01-19T01:38:54.861342"}, {"id": 32, "name": "AI代理与生产力", "modality": "note", "summary": "AI Agent 在数字化办公中的应用减少了认知负荷，实现了更高效的工作流程，促进了人机协作。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/21.txt", "cluster": 6, "color": "#7AB5A8", "x": -2.4550211429595947, "y": 18.29397964477539, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-01-13T01:38:54.861342"}, {"id": 33, "name": "咖啡精品化趋势", "modality": "note", "summary": "第三次咖啡浪潮推动了对原产地、加工方法和风味的关注，使精品咖啡成为主流，年轻消费者更加注重可持续性和公平贸易。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/22.txt", "cluster": 0, "color": "#E8995A", "x": 0.07413753867149353, "y": 10.500259399414062, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-02-06T01:38:54.861342"}, {"id": 34, "name": "自然处方与健康", "modality": "note", "summary": "研究显示，引入绿色空间和自然元素可以减轻城市居民的压力和焦虑。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/23.txt", "cluster": 4, "color": "#E8C85A", "x": -2.7057247161865234, "y": 16.014009475708008, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-01-12T01:38:54.861342"}, {"id": 35, "name": "工作流自动化", "modality": "note", "summary": "宁静技术通过AI Agent预处理信息流，实现后台静默运行，减少认知损耗。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/24.txt", "cluster": 5, "color": "#CC7A7A", "x": -4.01942777633667, "y": 17.853961944580078, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-01-22T01:38:54.861342"}, {"id": 36, "name": "咖啡烘焙", "modality": "note", "summary": "探讨烘焙过程中的温度控制及其对酸度、苦味和坚果巧克力风味的影响。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/25.txt", "cluster": 0, "color": "#E8995A", "x": 0.7208724617958069, "y": 12.06198787689209, "clicks": 1, "isNoise": false, "symbol": "square", "mtime": "2026-01-08T01:38:54.861342"}, {"id": 37, "name": "城市社区生物多样性", "modality": "note", "summary": "研究通过种植原生植物和建设微型湿地提升城市社区生物多样性和居民健康。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/26.txt", "cluster": 4, "color": "#E8C85A", "x": -1.6424521207809448, "y": 15.977989196777344, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-01-14T01:38:54.861342"}, {"id": 38, "name": "多型人格与交互", "modality": "note", "summary": "分析不同性格特质用户在数字工具中的反应差异，并强调设计需具备自适应能力。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/27.txt", "cluster": 6, "color": "#7AB5A8", "x": -3.18578839302063, "y": 17.57592010498047, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-01-14T01:38:54.861342"}, {"id": 39, "name": "智能化办公", "modality": "note", "summary": "未来的办公软件将成为具备感知能力的生态系统，自动整理相关资料，解放双手。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/28.txt", "cluster": 6, "color": "#7AB5A8", "x": -2.8941574096679688, "y": 18.34984016418457, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-01-14T01:38:54.861342"}, {"id": 40, "name": "平静计算", "modality": "note", "summary": "平静计算是指不占据主要注意力的技术，通过尊重人类认知极限来设计界面，从而与数字环境建立更加和谐的关系。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/29.txt", "cluster": 5, "color": "#CC7A7A", "x": -4.251821517944336, "y": 17.095542907714844, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2025-12-25T01:38:54.861342"}, {"id": 41, "name": "意式咖啡提取", "modality": "note", "summary": "通过精确控制研磨度、水温和压力来提取可溶性固体和油脂，形成丰富的Crema。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/30.txt", "cluster": 0, "color": "#E8995A", "x": -0.05518870800733566, "y": 12.724123001098633, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2026-01-09T01:38:54.861342"}, {"id": 42, "name": "AI个人助手", "modality": "note", "summary": "现代AI代理能够处理多步推理和自主执行任务，不仅回答问题还能管理日程、调试代码片段并生成个性化新闻摘要。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/31.txt", "cluster": 6, "color": "#7AB5A8", "x": -2.180046796798706, "y": 18.9616756439209, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2025-12-27T01:38:54.861342"}, {"id": 43, "name": "城市生态系统", "modality": "note", "summary": "通过整合绿色基础设施，可持续景观设计能增强气候韧性，减少热岛效应并提供生态服务和心理恢复。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/32.txt", "cluster": 4, "color": "#E8C85A", "x": -1.9261035919189453, "y": 16.55679702758789, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2025-12-12T01:38:54.861342"}, {"id": 44, "name": "人机交互增强", "modality": "note", "summary": "通过高级传感器和机器学习算法，设备可以解读微妙线索并提供上下文辅助，旨在使技术成为人类思维的自然延伸。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/33.txt", "cluster": 6, "color": "#7AB5A8", "x": -1.345278024673462, "y": 17.820932388305664, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2025-12-31T01:38:54.861342"}, {"id": 45, "name": "咖啡烘焙指南", "modality": "note", "summary": "介绍了咖啡的三种烘焙程度：浅、中、深烘焙及其特点。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/notes/roasting_guide.txt", "cluster": 0, "color": "#E8995A", "x": -0.01871783845126629, "y": 11.140292167663574, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2025-12-15T01:38:54.861342"}, {"id": 46, "name": "PDF提取器", "modality": "pdf", "summary": "介绍了PdfExtractor工具及其使用的技术如bge-m3、HDBSCAN和UMAP。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/pdf/sample.pdf", "cluster": 2, "color": "#8FBF8A", "x": -0.7506318092346191, "y": 13.42061710357666, "clicks": 19, "isNoise": false, "symbol": "circle", "mtime": "2025-12-10T01:38:54.861342"}, {"id": 47, "name": "咖啡机手册", "modality": "pdf", "summary": "介绍如何使用咖啡机制作咖啡，包括加水、放咖啡粉和启动设备。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/pdf/user_manual.pdf", "cluster": 0, "color": "#E8995A", "x": 0.6262545585632324, "y": 11.120545387268066, "clicks": 0, "isNoise": false, "symbol": "circle", "mtime": "2025-12-04T01:38:54.861342"}, {"id": 48, "name": "宁静科技", "modality": "note", "summary": "介绍宁静科技及其相关网站和竞品如Notion、Obsidian等。", "source": "/home/kai-zhu/workspace/coco/LUMOS/lumos_sorting/tests/test_files/urls.txt", "cluster": 5, "color": "#CC7A7A", "x": -4.0788893699646, "y": 18.459768295288086, "clicks": 0, "isNoise": false, "symbol": "square", "mtime": "2025-12-10T01:38:54.861342"}, {"id": 49, "name": "平静科技", "modality": "url", "summary": "平静科技是一种信息技术，其交互设计使技术信息主要在用户的边缘注意中，只有在需要时才会吸引用户中心注意力。", "source": "https://en.wikipedia.org/wiki/Calm_technology", "cluster": 5, "color": "#CC7A7A", "x": -3.9567079544067383, "y": 16.85065460205078, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2025-11-30T01:38:54.861342"}, {"id": 50, "name": "产品界面与通知设计", "modality": "url", "summary": "文章探讨了如何通过合理布局用户界面组件和减少不必要的通知来实现平和技术原则，从而提升用户体验。", "source": "https://calmtech.com", "cluster": 5, "color": "#CC7A7A", "x": -3.406179904937744, "y": 16.640504837036133, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2025-12-12T01:38:54.861342"}, {"id": 51, "name": "工作协作平台", "modality": "url", "summary": "整合工具与团队，提升工作效率，减少使用工具数量。", "source": "https://www.notion.so", "cluster": 6, "color": "#7AB5A8", "x": -2.3084185123443604, "y": 17.438400268554688, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2026-05-18T01:38:54.861342"}, {"id": 52, "name": "Obsidian笔记", "modality": "url", "summary": "Obsidian是一款灵活的免费应用，可用于个人笔记、日记、知识库和项目管理，将笔记转化为在线维基或知识基地。", "source": "https://obsidian.md", "cluster": 6, "color": "#7AB5A8", "x": -3.485363006591797, "y": 18.810039520263672, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2025-12-10T01:38:54.861342"}, {"id": 53, "name": "咖啡文化", "modality": "url", "summary": "围绕咖啡消费的传统和社会行为及其全球传播和演变历史。", "source": "https://zh.wikipedia.org/wiki/%E5%92%96%E5%95%A1%E6%96%87%E5%8C%96", "cluster": 0, "color": "#E8995A", "x": 0.6953243613243103, "y": 10.462423324584961, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2025-11-25T01:38:54.861342"}, {"id": 54, "name": "体育运动", "modality": "url", "summary": "体育运动是通过身体锻炼和竞技比赛增强体质、提高技术的社会活动，涵盖多种竞技性身体运动。", "source": "https://zh.wikipedia.org/wiki/%E4%BD%93%E8%82%B2%E8%BF%90%E5%8A%A8", "cluster": 4, "color": "#E8C85A", "x": -0.17044682800769806, "y": 16.43853759765625, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2025-11-26T01:38:54.861342"}, {"id": 55, "name": "通用人工智慧", "modality": "url", "summary": "通用人工智能是指能够执行人类或其他动物能完成的任何智力任务的人工智能模型，涉及强AI与弱AI的研究与发展。", "source": "https://zh.wikipedia.org/wiki/%E9%80%9A%E7%94%A8%E4%BA%BA%E5%B7%A5%E6%99%BA%E6%85%A7", "cluster": 6, "color": "#7AB5A8", "x": -1.168477177619934, "y": 19.162534713745117, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2025-12-03T01:38:54.861342"}, {"id": 56, "name": "欧洲中世纪美术", "modality": "url", "summary": "欧洲中世纪美术涵盖了从5世纪到16世纪初的艺术作品，包括雕塑、泥金写本等，这些作品反映了古典艺术、基督教艺术和蛮族艺术的融合。", "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E6%B4%B2%E4%B8%AD%E4%B8%96%E7%BA%AA%E7%BE%8E%E6%9C%AF", "cluster": 3, "color": "#B89FD4", "x": -4.900145530700684, "y": 13.84647274017334, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2026-05-03T01:38:54.861342"}, {"id": 57, "name": "工业设计", "modality": "url", "summary": "工业设计是基于工学、美学和经济学对产品进行的整体外观、功能及生产流程的设计，旨在提高产品的可用性与价值。", "source": "https://zh.wikipedia.org/wiki/工业设计", "cluster": 4, "color": "#E8C85A", "x": -1.0210297107696533, "y": 17.138931274414062, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2025-11-21T01:38:54.861342"}, {"id": 58, "name": "中式菜谱知识图谱", "modality": "url", "summary": "构建了爱食光知识图谱系统，实现菜品知识可视化、智能问答等功能，支持不同制作版本查询和原料关联搜索。", "source": "https://github.com/ngl567/CookBook-KG", "cluster": 2, "color": "#8FBF8A", "x": -1.6286511421203613, "y": 17.176490783691406, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2026-05-08T01:38:54.861342"}, {"id": 59, "name": "Moonraker Spirograph", "modality": "url", "summary": "该文件介绍了一款用于浓缩咖啡艺术的3D打印设备Moonraker Spirograph的设计和制作过程，强调了其独特的结构与巧思。", "source": "https://github.com/qweasdq21/-Spirograph-WDT", "cluster": 0, "color": "#E8995A", "x": -0.6026118993759155, "y": 11.711673736572266, "clicks": 0, "isNoise": false, "symbol": "diamond", "mtime": "2026-05-03T01:38:54.861342"}];
+const LINKS = [{"source": 2, "target": 36, "type": "intra", "cluster": 0}, {"source": 2, "target": 45, "type": "intra", "cluster": 0}, {"source": 2, "target": 47, "type": "intra", "cluster": 0}, {"source": 16, "target": 18, "type": "intra", "cluster": 0}, {"source": 16, "target": 19, "type": "intra", "cluster": 0}, {"source": 17, "target": 41, "type": "intra", "cluster": 0}, {"source": 19, "target": 41, "type": "intra", "cluster": 0}, {"source": 19, "target": 59, "type": "intra", "cluster": 0}, {"source": 33, "target": 45, "type": "intra", "cluster": 0}, {"source": 33, "target": 53, "type": "intra", "cluster": 0}, {"source": 45, "target": 59, "type": "intra", "cluster": 0}, {"source": 28, "target": 31, "type": "intra", "cluster": 1}, {"source": 29, "target": 30, "type": "intra", "cluster": 1}, {"source": 29, "target": 31, "type": "intra", "cluster": 1}, {"source": 0, "target": 1, "type": "intra", "cluster": 2}, {"source": 0, "target": 10, "type": "intra", "cluster": 2}, {"source": 1, "target": 58, "type": "intra", "cluster": 2}, {"source": 3, "target": 4, "type": "intra", "cluster": 2}, {"source": 3, "target": 10, "type": "intra", "cluster": 2}, {"source": 4, "target": 46, "type": "intra", "cluster": 2}, {"source": 15, "target": 58, "type": "intra", "cluster": 2}, {"source": 5, "target": 7, "type": "intra", "cluster": 3}, {"source": 5, "target": 8, "type": "intra", "cluster": 3}, {"source": 5, "target": 11, "type": "intra", "cluster": 3}, {"source": 7, "target": 25, "type": "intra", "cluster": 3}, {"source": 8, "target": 9, "type": "intra", "cluster": 3}, {"source": 11, "target": 56, "type": "intra", "cluster": 3}, {"source": 24, "target": 26, "type": "intra", "cluster": 3}, {"source": 24, "target": 56, "type": "intra", "cluster": 3}, {"source": 6, "target": 34, "type": "intra", "cluster": 4}, {"source": 20, "target": 23, "type": "intra", "cluster": 4}, {"source": 21, "target": 22, "type": "intra", "cluster": 4}, {"source": 21, "target": 23, "type": "intra", "cluster": 4}, {"source": 21, "target": 54, "type": "intra", "cluster": 4}, {"source": 22, "target": 37, "type": "intra", "cluster": 4}, {"source": 34, "target": 43, "type": "intra", "cluster": 4}, {"source": 37, "target": 43, "type": "intra", "cluster": 4}, {"source": 43, "target": 57, "type": "intra", "cluster": 4}, {"source": 27, "target": 50, "type": "intra", "cluster": 5}, {"source": 35, "target": 40, "type": "intra", "cluster": 5}, {"source": 35, "target": 48, "type": "intra", "cluster": 5}, {"source": 40, "target": 49, "type": "intra", "cluster": 5}, {"source": 49, "target": 50, "type": "intra", "cluster": 5}, {"source": 12, "target": 14, "type": "intra", "cluster": 6}, {"source": 13, "target": 14, "type": "intra", "cluster": 6}, {"source": 13, "target": 42, "type": "intra", "cluster": 6}, {"source": 13, "target": 44, "type": "intra", "cluster": 6}, {"source": 14, "target": 55, "type": "intra", "cluster": 6}, {"source": 32, "target": 39, "type": "intra", "cluster": 6}, {"source": 32, "target": 42, "type": "intra", "cluster": 6}, {"source": 32, "target": 51, "type": "intra", "cluster": 6}, {"source": 38, "target": 39, "type": "intra", "cluster": 6}, {"source": 39, "target": 52, "type": "intra", "cluster": 6}, {"source": 0, "target": 6, "type": "inter", "cluster": -1}, {"source": 1, "target": 6, "type": "inter", "cluster": -1}, {"source": 3, "target": 20, "type": "inter", "cluster": -1}, {"source": 7, "target": 1, "type": "inter", "cluster": -1}, {"source": 9, "target": 0, "type": "inter", "cluster": -1}, {"source": 15, "target": 57, "type": "inter", "cluster": -1}, {"source": 18, "target": 9, "type": "inter", "cluster": -1}, {"source": 19, "target": 46, "type": "inter", "cluster": -1}, {"source": 23, "target": 29, "type": "inter", "cluster": -1}, {"source": 25, "target": 1, "type": "inter", "cluster": -1}, {"source": 27, "target": 34, "type": "inter", "cluster": -1}, {"source": 34, "target": 1, "type": "inter", "cluster": -1}, {"source": 35, "target": 38, "type": "inter", "cluster": -1}, {"source": 41, "target": 46, "type": "inter", "cluster": -1}, {"source": 43, "target": 58, "type": "inter", "cluster": -1}, {"source": 44, "target": 58, "type": "inter", "cluster": -1}, {"source": 48, "target": 52, "type": "inter", "cluster": -1}, {"source": 50, "target": 34, "type": "inter", "cluster": -1}, {"source": 51, "target": 58, "type": "inter", "cluster": -1}, {"source": 52, "target": 35, "type": "inter", "cluster": -1}, {"source": 54, "target": 15, "type": "inter", "cluster": -1}, {"source": 57, "target": 58, "type": "inter", "cluster": -1}];
+const CLUSTER_NAMES = {"0": "计算剩余 · 咖啡豆可", "1": "股票市场 · 波动受多", "2": "hdbscan · 无歌词或", "3": "木质表面 · 图中展示", "4": "两图描绘 · 趋势或进", "5": "合理运用 · 留白与字", "6": "深度学习 · 模型尤其"};
+const COLORS = ["#E8995A", "#7AB5CC", "#8FBF8A", "#B89FD4", "#E8C85A", "#CC7A7A", "#7AB5A8", "#D4A574"];
+const WS_URL = "ws://127.0.0.1:8000/ws";
+
+let currentMode = "outliner";
+let hiddenClusters = new Set();
+let focusNodeId = 0;
+let svg = null;
+let g = null;
+let transitionTimer = null;
+let modeLabelTimer = null;
+
+const W = ()=>window.innerWidth;
+const H = ()=>window.innerHeight;
+const container = document.getElementById("graph-container");
+const legendEl = document.getElementById("legend");
+const tooltip = document.getElementById("tooltip");
+const timeGradient = document.getElementById("time-gradient");
+const modeIndicator = document.getElementById("mode-indicator");
+const focusPanel = document.getElementById("focus-panel");
+const symbolMap = {
+  circle:d3.symbol().type(d3.symbolCircle).size(140),
+  square:d3.symbol().type(d3.symbolSquare).size(140),
+  cross:d3.symbol().type(d3.symbolCross).size(140),
+  diamond:d3.symbol().type(d3.symbolDiamond).size(140),
+  triangle:d3.symbol().type(d3.symbolTriangle).size(140),
+  star:d3.symbol().type(d3.symbolStar).size(140)
+};
+
+// ── Tooltip ──────────────────────────────────────────
+function showTooltip(e,n){
+  const cn = CLUSTER_NAMES[String(n.cluster)]||"孤立点";
+  const m = hiddenClusters.has(n.cluster)?" (已隐藏)":"";
+  tooltip.innerHTML='<div style="font-weight:600">'+n.name+'</div>'
+    +'<div style="color:#78746e;font-size:11px;margin-top:4px">'+n.summary+'</div>'
+    +'<div style="font-size:10px;color:#5c4e42;margin-top:6px">'
+    +n.modality+' · '+cn+m+' · 点击 '+n.clicks+' 次</div>';
+  tooltip.classList.add("visible");
+  let x=e.clientX+16,y=e.clientY+16;
+  if(x+300>W())x=e.clientX-300;
+  if(y+160>H())y=e.clientY-160;
+  tooltip.style.left=x+"px";tooltip.style.top=y+"px";
+}
+function moveTooltip(e){
+  let x=e.clientX+16,y=e.clientY+16;
+  if(x+300>W())x=e.clientX-300;
+  if(y+160>H())y=e.clientY-160;
+  tooltip.style.left=x+"px";tooltip.style.top=y+"px";
+}
+function hideTooltip(){tooltip.classList.remove("visible");}
+
+// ── 原版动效：光晕粒子 (drawScan) ────────────────────
+function drawScan(scanLayer,node,clicks){
+  scanLayer.selectAll(".scan-"+node.id).remove();
+  const stars=Math.max(2,Math.min(24,Math.floor(Math.sqrt(Math.max(1,clicks))*4)));
+  for(let i=0;i<stars;i++){
+    const a=(Math.PI*2/stars)*i+(i%3)*0.17;
+    const dist=14+(i%5)*4;
+    const sx=node.sx+Math.cos(a)*dist,sy=node.sy+Math.sin(a)*dist;
+    scanLayer.append("circle")
+      .attr("class","scan-"+node.id+" sparkle-dot")
+      .attr("cx",sx).attr("cy",sy)
+      .attr("r",1.4+(i%3)*0.5)
+      .attr("fill",node.color)
+      .attr("opacity",0.2)
+      .style("animation-delay",(i*0.08)+"s");
+  }
+}
+
+// ── WebSocket ────────────────────────────────────────
+let ws=null;
+function connectWS(){
+  ws=new WebSocket(WS_URL);
+  ws.onmessage=evt=>{
+    const msg=JSON.parse(evt.data);
+    if(msg.type==="init"){
+      Object.keys(msg.clicks).forEach(path=>{
+        const n=NODES.find(x=>x.source===path);
+        if(n)n.clicks=msg.clicks[path];
+      });
+    }
+    if(msg.type==="click_ack"){
+      const n=NODES.find(x=>x.source===msg.path);
+      if(n)n.clicks=msg.click_count;
+    }
+  };
+  ws.onclose=()=>setTimeout(connectWS,3000);
+}
+connectWS();
+
+// ── Legend with Toggle ───────────────────────────────
+function buildLegend(){
+  legendEl.innerHTML="";
+  const clusters=[...new Set(NODES.map(n=>n.cluster))].sort();
+  clusters.forEach(c=>{
+    const name=CLUSTER_NAMES[String(c)]||"孤立点";
+    const color=c===-1?"#3A3530":COLORS[c%COLORS.length];
+    const item=document.createElement("div");
+    item.className="legend-item"+(hiddenClusters.has(c)?" muted":"");
+    item.dataset.cluster=c;
+    item.innerHTML='<div class="legend-dot" style="background:'+color+'"></div>'
+      +'<span style="flex:1">'+name+'</span>'
+      +'<span class="legend-check">'+(hiddenClusters.has(c)?"◯":"●")+'</span>';
+    item.addEventListener("click",()=>toggleCluster(c));
+    legendEl.appendChild(item);
+  });
+}
+function toggleCluster(clusterId){
+  if(hiddenClusters.has(clusterId))hiddenClusters.delete(clusterId);
+  else hiddenClusters.add(clusterId);
+  buildLegend();
+  applyClusterVisibility();
+}
+function applyClusterVisibility(){
+  if(!svg)return;
+  const sel=d3.select(svg);
+  // 节点 + 标签 + 节点组内的呼吸环
+  sel.selectAll("g.node-group").each(function(d){
+    if(!d||d.cluster===undefined)return;
+    const el=d3.select(this);
+    const muted=hiddenClusters.has(d.cluster);
+    el.select(".node-shape").transition().duration(600).ease(d3.easeCubicInOut)
+      .attr("opacity",muted?0.12:(d.isNoise?0.25:0.9));
+    el.select(".node-label").transition().duration(600).ease(d3.easeCubicInOut)
+      .attr("opacity",muted?0.08:(d.isNoise?0.3:0.85));
+    // node-group 内的所有呼吸环（叶子节点光晕）
+    el.selectAll(".breathe-ring,.breathe-ring-bright,.breathe-ring-center")
+      .transition().duration(600)
+      .attr("stroke-opacity",muted?0:null);
+  });
+  // 线条 (trunks/branches/inter)：基于 datum.cluster 或 source/target
+  sel.selectAll("line.link").each(function(d){
+    if(!d)return;
+    const tr=d3.select(this).transition().duration(600);
+    let muted=false;
+    if(typeof d.cluster==="number"&&d.cluster>=0){
+      muted=hiddenClusters.has(d.cluster);
+    }else if(d.source!==undefined&&d.target!==undefined){
+      const s=NODES[d.source],t=NODES[d.target];
+      muted=s&&t&&(hiddenClusters.has(s.cluster)||hiddenClusters.has(t.cluster));
+    }
+    if(muted){tr.attr("stroke-opacity",0.02);}
+    else{
+      const op=d.type==="intra"?0.28:0.15;
+      tr.attr("stroke-opacity",op);
+    }
+  });
+  // 簇 hub 自身的呼吸环 + 实心点 + 标签（绑了 cluster-tag）
+  sel.selectAll(".cluster-hub").each(function(){
+    const el=d3.select(this);
+    const cid=+el.attr("data-cluster");
+    if(Number.isNaN(cid))return;
+    const muted=hiddenClusters.has(cid);
+    el.transition().duration(600).attr("opacity",muted?0.18:1);
+  });
+}
+
+// ── Focus 信息面板渲染 ─────────────────────────────
+function renderFocusPanel(focusNode,related){
+  if(!focusNode){focusPanel.classList.remove("show");return;}
+  const cn=CLUSTER_NAMES[String(focusNode.cluster)]||"孤立点";
+  const color=focusNode.color;
+  // 计算时间
+  let mtimeStr="—";
+  if(focusNode.mtime){
+    const d=new Date(focusNode.mtime);
+    if(!isNaN(d.getTime())){
+      const days=Math.floor((Date.now()-d.getTime())/86400000);
+      if(days<=0)mtimeStr="今日";
+      else if(days===1)mtimeStr="1 天前";
+      else if(days<30)mtimeStr=days+" 天前";
+      else if(days<365)mtimeStr=Math.floor(days/30)+" 月前";
+      else mtimeStr=Math.floor(days/365)+" 年前";
+    }
+  }
+  const modalityLabel={pdf:"PDF",note:"笔记",md:"Markdown",code:"代码",url:"链接",image:"图片",audio:"音频"}[focusNode.modality]||focusNode.modality;
+  const sameCluster=NODES.filter(n=>n.cluster===focusNode.cluster&&n.id!==focusNode.id).length;
+  const linkCount=LINKS.filter(l=>l.source===focusNode.id||l.target===focusNode.id).length;
+
+  // 关联节点摘要 (取前 5)
+  const topRelated=(related||[]).slice(0,5);
+
+  // Build HTML
+  const escapeHTML=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let html=
+    '<div class="fp-title">'+escapeHTML(focusNode.name)+'</div>'
+    +'<div class="fp-badge" style="background:'+color+'18;color:'+color+';border-color:'+color+'40">'
+    +'<span class="fp-badge-dot" style="background:'+color+'"></span>'+escapeHTML(cn)+'</div>'
+    +'<div class="fp-summary">'+escapeHTML(focusNode.summary||"暂无摘要")+'</div>'
+    +'<div class="fp-stats">'
+    +'<div><div class="fp-stat-label">类型</div><div class="fp-stat-value">'+escapeHTML(modalityLabel)+'</div></div>'
+    +'<div><div class="fp-stat-label">最近更新</div><div class="fp-stat-value">'+mtimeStr+'</div></div>'
+    +'<div><div class="fp-stat-label">打开次数</div><div class="fp-stat-value">'+focusNode.clicks+'</div></div>'
+    +'</div>';
+  if(topRelated.length){
+    html+='<div class="fp-related">'
+      +'<div class="fp-related-title">相关碎片 · '+(sameCluster+linkCount)+' 个</div>';
+    topRelated.forEach(item=>{
+      const node=item.node||item;
+      const score=item.score!==undefined?Math.round(item.score*100)+"%":"";
+      html+='<div class="fp-related-item" data-node-id="'+node.id+'">'
+        +'<span class="fp-related-dot" style="background:'+node.color+'"></span>'
+        +'<span class="fp-related-name">'+escapeHTML(node.name)+'</span>'
+        +(score?'<span class="fp-related-score">'+score+'</span>':'')
+        +'</div>';
+    });
+    html+='</div>';
+  }
+  if(focusNode.source){
+    html+='<div class="fp-source">'+escapeHTML(focusNode.source)+'</div>';
+  }
+  focusPanel.innerHTML=html;
+  focusPanel.classList.add("show");
+
+  // 关联节点点击 → 切换焦点 (用 morph)
+  focusPanel.querySelectorAll(".fp-related-item").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const id=+el.dataset.nodeId;
+      if(!Number.isNaN(id))switchMode("focus",id);
+    });
+  });
+}
+
+// ── 宁静模式切换 (Fade Out → 重建 → Fade In) ───────
+function switchMode(mode,nodeId){
+  // Focus → Focus: 用 morph 过渡，不重建 SVG
+  if(mode==="focus"&&currentMode==="focus"&&svg&&svg.__focusSwitch&&nodeId!==undefined&&nodeId!==null){
+    svg.__focusSwitch(nodeId);
+    return;
+  }
+  if(transitionTimer)clearTimeout(transitionTimer);
+  if(modeLabelTimer)clearTimeout(modeLabelTimer);
+  timeGradient.style.display="none";
+  modeIndicator.classList.remove("show");
+  // 离开 Focus → 隐藏面板
+  if(mode!=="focus")focusPanel.classList.remove("show");
+
+  // Fade out current
+  const currentSvg=svg;
+  if(currentSvg){
+    currentSvg.style.transition="opacity 0.55s cubic-bezier(0.4,0,0.2,1)";
+    currentSvg.style.opacity="0";
+  }
+
+  transitionTimer=setTimeout(()=>{
+    if(currentSvg){currentSvg.remove();svg=null;g=null;}
+    currentMode=mode;
+    if(nodeId!==undefined&&nodeId!==null)focusNodeId=nodeId;
+
+    // Build new SVG
+    const newSvg=d3.select(container).append("svg")
+      .style("opacity","0")
+      .style("transition","opacity 0.65s cubic-bezier(0.4,0,0.2,1)");
+    svg=newSvg.node();
+
+    switch(mode){
+      case "outliner":renderOutliner(newSvg);break;
+      case "focus":renderFocus(newSvg);break;
+      case "latest":renderLatest(newSvg);break;
+      case "timeline":renderTimeline(newSvg);break;
+      default:renderOutliner(newSvg);
+    }
+    buildLegend();
+
+    // Label
+    const labels={outliner:"大纲模式",focus:"聚焦模式",latest:"最新模式",timeline:"时间轴模式"};
+    modeIndicator.textContent=labels[mode]||"";
+    modeIndicator.classList.add("show");
+    modeLabelTimer=setTimeout(()=>modeIndicator.classList.remove("show"),2400);
+
+    // Fade in
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{newSvg.style("opacity","1");});
+    });
+
+    // Notify parent (Tab 同步 + 兼容旧消息名)
+    if(window.parent!==window){
+      window.parent.postMessage({type:"graphReady",mode:mode},"*");
+      window.parent.postMessage({type:"modeChanged",mode:mode,nodeId:nodeId},"*");
+    }
+  },550);
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODE 1: OUTLINER — 中心根 → 簇枢纽 → 叶子节点围 hub 一圈
+// 每个簇的所有叶子节点按角度均匀分布在 hub 周围一整圈
+// (节点多时自动分内外双环)
+// 脉冲随层级衰减: root 2.4s → cluster 3.2s → leaf 4.0s
+// ══════════════════════════════════════════════════════════════
+function renderOutliner(svgSel){
+  svgSel.call(d3.zoom().scaleExtent([0.3,3]).on("zoom",e=>{
+    svgSel.select("g").attr("transform",e.transform);
+  }));
+  g=svgSel.append("g");
+  const mainG=g;
+
+  const cx=W()/2,cy=H()/2;
+  const minDim=Math.min(W(),H());
+
+  // Bucket nodes by cluster
+  const clusterMap={};
+  NODES.forEach(n=>{
+    if(!clusterMap[n.cluster])clusterMap[n.cluster]=[];
+    clusterMap[n.cluster].push(n);
+  });
+  const clusterIds=Object.keys(clusterMap).map(Number).filter(c=>c!==-1).sort((a,b)=>a-b);
+  const N=clusterIds.length;
+
+  // ── 层次感分配空间 ─────────────────────────────────
+  // trunkR: 簇数越多越远（给叶子盘更多弧距），但有上下界
+  const trunkR=Math.max(minDim*0.18,Math.min(minDim*0.34,minDim*(0.16+0.018*N)));
+  // 相邻 hub 弧距 (等角分布)
+  const arcDist=trunkR*Math.PI*2/Math.max(1,N);
+  // 所有簇统一 leafR (花瓣等大)，留 24% 间隙避免相邻簇互撞
+  const baseLeafR=Math.min(minDim*0.14,Math.max(28,arcDist*0.38));
+  const meanSize=Math.max(1,NODES.length/Math.max(1,N));
+
+  // 各簇枢纽（leafR 统一，少节点的簇用稍小的有效范围避免空荡）
+  const hubs={};
+  clusterIds.forEach((cid,i)=>{
+    const angle=(i/N)*Math.PI*2-Math.PI/2;
+    const n=clusterMap[cid].length;
+    // 节点 < meanSize 时收紧 effectiveR 防止稀疏簇看着"空"
+    const effectiveR=n>=meanSize
+      ? baseLeafR
+      : Math.max(20,baseLeafR*Math.sqrt(Math.max(0.35,n/meanSize)));
+    hubs[cid]={
+      x:cx+Math.cos(angle)*trunkR,
+      y:cy+Math.sin(angle)*trunkR,
+      angle:angle,
+      cluster:cid,
+      nodes:clusterMap[cid],
+      leafR:baseLeafR,        // 用于标签定位 (所有簇等大)
+      effectiveR:effectiveR,  // 用于节点散布范围
+    };
+  });
+
+  // ── 层 1: 主干 (root → hub) ────────────────────────
+  const trunkG=mainG.append("g");
+  clusterIds.forEach(cid=>{
+    const h=hubs[cid];
+    const color=COLORS[cid%COLORS.length];
+    trunkG.append("line")
+      .attr("class","link link-intra").datum({cluster:cid,type:"intra"})
+      .attr("x1",cx).attr("y1",cy).attr("x2",h.x).attr("y2",h.y)
+      .attr("stroke",color).attr("stroke-opacity",0.28)
+      .attr("stroke-width",1.4).attr("stroke-dasharray","6 6");
+  });
+
+  // ── 层 2: 簇内"随机均匀分布"——force collision 散点 ─
+  // 给每个簇跑一次 forceSimulation：
+  // forceX/forceY 把节点拉向 hub；forceCollide 保证最小间距；
+  // 自定义 bound force 把节点约束在 effectiveR 圆盘内。
+  // 这样得到"看上去随机、但不撞、不杂乱"的分布。
+  Object.values(hubs).forEach(h=>{
+    const n=h.nodes.length;
+    // 每节点应得的最小间距：圆盘面积 / 节点数 → 单位面积 √π·R/√n
+    const idealSpacing=Math.max(9,h.effectiveR*1.55/Math.sqrt(Math.max(1,n)));
+    // 初始位置：极坐标均匀面积分布 (sqrt(rand) for uniform density)
+    // 用确定性 seed 让每次刷新位置稳定（id*1.7 哈希）
+    const pts=h.nodes.map((node,j)=>{
+      const rnd1=(Math.sin(node.id*12.9898+h.cluster*78.233)*43758.5453)%1;
+      const rnd2=(Math.sin(node.id*39.346+h.cluster*23.713)*12345.6789)%1;
+      const a=(Math.abs(rnd1))*Math.PI*2;
+      const r=h.effectiveR*0.85*Math.sqrt(Math.abs(rnd2));
+      return {n:node,x:h.x+Math.cos(a)*r,y:h.y+Math.sin(a)*r};
+    });
+    const sim=d3.forceSimulation(pts)
+      .force("x",d3.forceX(h.x).strength(0.09))
+      .force("y",d3.forceY(h.y).strength(0.09))
+      .force("collide",d3.forceCollide(idealSpacing/2).strength(0.92))
+      .force("bound",()=>{
+        // 把跑出 effectiveR 的节点拉回圆盘内
+        pts.forEach(p=>{
+          const dx=p.x-h.x,dy=p.y-h.y;
+          const d=Math.sqrt(dx*dx+dy*dy);
+          if(d>h.effectiveR){
+            const k=h.effectiveR/d;
+            p.x=h.x+dx*k;
+            p.y=h.y+dy*k;
+          }
+        });
+      })
+      .stop();
+    for(let k=0;k<180;k++)sim.tick();
+    // 写回坐标
+    pts.forEach(p=>{p.n._ox=p.x;p.n._oy=p.y;});
+  });
+  // 不画 hub→leaf 辐条，避免和随机分布冲突造成"乱"
+
+  // ── 层 3: 节点 ────────────────────────────────────
+  const scanLayer=mainG.append("g");
+  const nodeG=mainG.append("g");
+
+  // 根节点: 轻量小核 (低调，让位给簇)
+  nodeG.append("circle").attr("cx",cx).attr("cy",cy).attr("r",14)
+    .attr("fill","none").attr("stroke","rgba(232,153,90,0.18)")
+    .attr("stroke-width",1).attr("class","breathe-ring")
+    .style("animation-duration","3.6s").style("animation-delay","0s");
+  nodeG.append("circle").attr("cx",cx).attr("cy",cy).attr("r",3)
+    .attr("fill","rgba(232,153,90,0.85)")
+    .style("filter","drop-shadow(0 0 8px rgba(232,153,90,0.55))");
+  nodeG.append("text").attr("x",cx).attr("y",cy+22)
+    .attr("text-anchor","middle").attr("fill","var(--text-muted)")
+    .attr("font-size","10px").attr("opacity",0.55).attr("letter-spacing","0.4px")
+    .text("知识库");
+
+  // 簇枢纽：按簇规模做层次（大簇核更大、光晕更强）
+  clusterIds.forEach(cid=>{
+    const h=hubs[cid];
+    const color=COLORS[cid%COLORS.length];
+    const muted=hiddenClusters.has(cid);
+    const n=h.nodes.length;
+    const sizeRatio=Math.sqrt(n/meanSize);
+    // 核心 r = 3.5~7，呼吸环 r = 9~16
+    const coreR=Math.max(3.5,Math.min(7,4+sizeRatio*1.6));
+    const ringR=Math.max(9,Math.min(16,coreR*2.3));
+    const haloOpacity=Math.min(0.55,0.30+sizeRatio*0.10);
+
+    const hubG=nodeG.append("g")
+      .attr("class","cluster-hub")
+      .attr("data-cluster",cid)
+      .attr("opacity",muted?0.18:1);
+    hubG.append("circle").attr("cx",h.x).attr("cy",h.y).attr("r",ringR)
+      .attr("fill","none").attr("stroke",color)
+      .attr("stroke-opacity",haloOpacity).attr("stroke-width",1.3)
+      .attr("class","breathe-ring-bright")
+      .style("animation-delay",((cid*0.37)%2.8)+"s");
+    hubG.append("circle").attr("cx",h.x).attr("cy",h.y).attr("r",coreR)
+      .attr("fill",color).attr("opacity",0.92)
+      .style("filter","drop-shadow(0 0 "+(8+sizeRatio*4)+"px "+color+")");
+    // hub 标签：放在朝外方向，距离 = 叶子环 + 16 (大簇 +18)
+    const labelOffset=h.leafR+16+sizeRatio*2;
+    const lx=h.x+Math.cos(h.angle)*labelOffset;
+    const ly=h.y+Math.sin(h.angle)*labelOffset+(Math.sin(h.angle)>0?6:-2);
+    hubG.append("text").attr("x",lx).attr("y",ly)
+      .attr("text-anchor","middle").attr("fill",color)
+      .attr("font-size",(10.5+sizeRatio*1.2)+"px")
+      .attr("font-weight","500")
+      .attr("opacity",0.88)
+      .text(CLUSTER_NAMES[String(cid)]||"簇"+cid);
+    // 子项数小标 (在标签下方淡淡显示)
+    hubG.append("text").attr("x",lx).attr("y",ly+13)
+      .attr("text-anchor","middle").attr("fill",color)
+      .attr("font-size","9px").attr("opacity",0.45)
+      .attr("font-family","'Barlow',sans-serif")
+      .text(n+" 项");
+  });
+
+  // 叶子节点：星点风格，无标签 (hover 走 tooltip)
+  Object.values(hubs).forEach(h=>{
+    h.nodes.forEach((n,j)=>{
+      const op=hiddenClusters.has(n.cluster)?0.12:(n.isNoise?0.25:0.88);
+      const ng=nodeG.append("g").attr("class","node-group").datum(n)
+        .style("cursor","pointer");
+      // 光晕环 (随机延迟，制造繁星感)
+      ng.append("circle").attr("cx",n._ox).attr("cy",n._oy).attr("r",5)
+        .attr("fill","none").attr("stroke",n.color)
+        .attr("stroke-opacity",hiddenClusters.has(n.cluster)?0:0.20)
+        .attr("stroke-width",0.7)
+        .attr("class","breathe-ring")
+        .style("animation-duration","4s")
+        .style("animation-delay",((j*0.41+h.cluster*0.7)%4)+"s");
+      ng.append("circle").attr("cx",n._ox).attr("cy",n._oy).attr("r",2.6)
+        .attr("class","node-shape")
+        .attr("fill",n.color).attr("opacity",op)
+        .attr("stroke","rgba(255,255,255,0.10)").attr("stroke-width",0.4)
+        .style("filter","drop-shadow(0 0 3px "+n.color+"55)");
+      // 隐藏的占位 label（让 applyClusterVisibility 不报错）
+      ng.append("text").attr("class","node-label")
+        .attr("opacity",0).style("pointer-events","none").text("");
+      ng.on("mouseover",(e)=>showTooltip(e,n))
+        .on("mousemove",moveTooltip).on("mouseout",hideTooltip)
+        .on("click",(e)=>{e.stopPropagation();switchMode("focus",n.id);});
+      if(n.clicks>0){
+        drawScan(scanLayer,{sx:n._ox,sy:n._oy,id:n.id,color:n.color},n.clicks);
+      }
+    });
+  });
+
+  // 噪声点: 散布在外圈，不参与簇结构
+  if(clusterMap[-1]){
+    const outerR=Math.min(W(),H())*0.46;
+    clusterMap[-1].forEach((n,i)=>{
+      const ang=(i/clusterMap[-1].length)*Math.PI*2;
+      const r=outerR*(0.85+Math.sin(i*1.3)*0.12);
+      const nx=cx+Math.cos(ang)*r,ny=cy+Math.sin(ang)*r;
+      const ng=nodeG.append("g").attr("class","node-group").datum(n)
+        .style("cursor","pointer");
+      ng.append("circle").attr("cx",nx).attr("cy",ny).attr("r",2.2)
+        .attr("class","node-shape")
+        .attr("fill","#3A3530").attr("opacity",0.35);
+      ng.on("mouseover",(e)=>showTooltip(e,n))
+        .on("mousemove",moveTooltip).on("mouseout",hideTooltip)
+        .on("click",(e)=>{e.stopPropagation();switchMode("focus",n.id);});
+    });
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODE 2: FOCUS — Ego-Network 单层放射爆炸
+// 中心节点超强光晕，关联节点单层散开按相关性距离排布
+// 完全屏蔽 unrelated，无任何干扰点
+// 切换焦点用 350ms morph 过渡，不重建 SVG
+// ══════════════════════════════════════════════════════════════
+function renderFocus(svgSel){
+  svgSel.call(d3.zoom().scaleExtent([0.3,3]).on("zoom",e=>{
+    svgSel.select("g").attr("transform",e.transform);
+  }));
+  g=svgSel.append("g");
+  const mainG=g;
+  // 中心右移 ~190px 让出左侧信息面板空间 (窄屏退化为正中)
+  const panelOffset=W()>900?190:0;
+  const cx=W()/2+panelOffset/2,cy=H()/2;
+  const maxR=Math.min(W()-panelOffset-80,H())*0.42;
+
+  function computeLayout(focusNode){
+    // 相关性评分: 同簇=1.0, 有 link=0.85, 其它=0
+    const scores=new Map();
+    NODES.forEach(n=>{
+      if(n.id===focusNode.id)return;
+      let s=0;
+      if(n.cluster===focusNode.cluster&&n.cluster!==-1)s=Math.max(s,1.0);
+      scores.set(n.id,s);
+    });
+    LINKS.forEach(l=>{
+      let other=null;
+      if(l.source===focusNode.id)other=l.target;
+      else if(l.target===focusNode.id)other=l.source;
+      if(other!==null){
+        const cur=scores.get(other)||0;
+        scores.set(other,Math.max(cur,l.type==="intra"?0.95:0.7));
+      }
+    });
+    const related=[];
+    scores.forEach((s,id)=>{if(s>0)related.push({node:NODES[id],score:s});});
+    related.sort((a,b)=>b.score-a.score);
+
+    // 单层放射: 距离 = (1-score) * maxR, 在 0~2π 范围 jitter 分布
+    const positions=new Map();
+    const n=related.length;
+    related.forEach((item,i)=>{
+      const angle=(i/Math.max(1,n))*Math.PI*2+(Math.sin(i*1.7)*0.15);
+      const r=90+(1-item.score)*(maxR-90)+(Math.cos(i*2.3)*12);
+      positions.set(item.node.id,{
+        x:cx+Math.cos(angle)*r,
+        y:cy+Math.sin(angle)*r,
+        score:item.score
+      });
+    });
+    return {related:related.map(r=>r.node),relatedScored:related,positions};
+  }
+
+  let focusNode=NODES[focusNodeId]||NODES[0];
+  let layout=computeLayout(focusNode);
+  renderFocusPanel(focusNode,layout.relatedScored);
+
+  // ── 中心三层超强光晕 [88,56,30] ───────────────────
+  const haloG=mainG.append("g");
+  const halo1=haloG.append("circle").attr("cx",cx).attr("cy",cy).attr("r",88)
+    .attr("fill","none").attr("stroke",focusNode.color)
+    .attr("stroke-opacity",0.10).attr("stroke-width",1.5)
+    .attr("class","breathe-ring-center").style("animation-delay","0s");
+  const halo2=haloG.append("circle").attr("cx",cx).attr("cy",cy).attr("r",56)
+    .attr("fill","none").attr("stroke",focusNode.color)
+    .attr("stroke-opacity",0.20).attr("stroke-width",2)
+    .attr("class","breathe-ring-bright").style("animation-delay","0.4s");
+  const halo3=haloG.append("circle").attr("cx",cx).attr("cy",cy).attr("r",30)
+    .attr("fill","none").attr("stroke",focusNode.color)
+    .attr("stroke-opacity",0.35).attr("stroke-width",1.6)
+    .attr("class","breathe-ring").style("animation-delay","0.8s");
+
+  // ── 放射连线 ────────────────────────────────────
+  const linkG=mainG.append("g");
+
+  // ── 中心节点 ────────────────────────────────────
+  const centerG=mainG.append("g");
+  const centerDot=centerG.append("circle").attr("cx",cx).attr("cy",cy).attr("r",14)
+    .attr("fill",focusNode.color).attr("opacity",0.95)
+    .style("filter","drop-shadow(0 0 36px "+focusNode.color+") drop-shadow(0 0 12px "+focusNode.color+")");
+  const centerLabel=centerG.append("text").attr("x",cx).attr("y",cy-26)
+    .attr("text-anchor","middle").attr("fill",focusNode.color)
+    .attr("font-size","13px").attr("font-weight","600").text(focusNode.name);
+  const centerMeta=centerG.append("text").attr("x",cx).attr("y",cy+32)
+    .attr("text-anchor","middle").attr("fill","var(--text-muted)")
+    .attr("font-size","10px")
+    .text(focusNode.modality+" · 点击 "+focusNode.clicks+" 次");
+
+  // ── sparkle 光环 ───────────────────────────────
+  const scanLayer=mainG.append("g");
+  if(focusNode.clicks>0){
+    drawScan(scanLayer,{sx:cx,sy:cy,id:focusNode.id,color:focusNode.color},focusNode.clicks);
+  }
+
+  // ── 关联节点 ────────────────────────────────────
+  const ringG=mainG.append("g");
+
+  function drawSatellites(){
+    // 连线
+    const lines=linkG.selectAll("line").data(layout.related,d=>d.id);
+    lines.exit().transition().duration(350).attr("stroke-opacity",0).remove();
+    const linesEnter=lines.enter().append("line")
+      .attr("class","link").datum(d=>({cluster:d.cluster,type:"intra",source:focusNode.id,target:d.id}))
+      .attr("x1",cx).attr("y1",cy)
+      .attr("x2",cx).attr("y2",cy)
+      .attr("stroke",d=>d.color)
+      .attr("stroke-opacity",0)
+      .attr("stroke-width",0.7).attr("stroke-dasharray","3 9");
+    linesEnter.merge(lines).each(function(d){
+      const p=layout.positions.get(d.id);
+      if(!p)return;
+      d3.select(this).transition().duration(450).ease(d3.easeCubicInOut)
+        .attr("x1",cx).attr("y1",cy).attr("x2",p.x).attr("y2",p.y)
+        .attr("stroke-opacity",hiddenClusters.has(d.cluster)?0.03:(0.08+p.score*0.20));
+    });
+
+    // 节点
+    const sats=ringG.selectAll("g.node-group").data(layout.related,d=>d.id);
+    sats.exit().transition().duration(350).style("opacity",0).remove();
+    const satsEnter=sats.enter().append("g")
+      .attr("class","node-group").style("cursor","pointer")
+      .style("opacity",0);
+    satsEnter.append("circle").attr("class","node-shape")
+      .attr("cx",cx).attr("cy",cy).attr("r",5)
+      .attr("fill",d=>d.color)
+      .attr("stroke","rgba(255,255,255,0.1)").attr("stroke-width",0.5);
+    satsEnter.append("text").attr("class","node-label")
+      .attr("text-anchor","middle").attr("font-size","8px");
+    satsEnter.on("mouseover",(e,d)=>showTooltip(e,d))
+      .on("mousemove",moveTooltip).on("mouseout",hideTooltip)
+      .on("click",(e,d)=>{e.stopPropagation();switchFocus(d.id);});
+
+    const merged=satsEnter.merge(sats);
+    merged.each(function(d){
+      const p=layout.positions.get(d.id);
+      if(!p)return;
+      const op=hiddenClusters.has(d.cluster)?0.12:(0.45+p.score*0.5);
+      const sel=d3.select(this);
+      sel.datum(d);
+      sel.transition().duration(450).ease(d3.easeCubicInOut).style("opacity",1);
+      sel.select(".node-shape").transition().duration(450).ease(d3.easeCubicInOut)
+        .attr("cx",p.x).attr("cy",p.y)
+        .attr("r",3.5+p.score*3)
+        .attr("opacity",op);
+      sel.select(".node-label").transition().duration(450).ease(d3.easeCubicInOut)
+        .attr("x",p.x).attr("y",p.y-10)
+        .attr("fill",d.color)
+        .attr("opacity",hiddenClusters.has(d.cluster)?0.06:(0.35+p.score*0.5))
+        .text(d.name);
+    });
+  }
+  drawSatellites();
+
+  // 焦点切换: 350ms morph (不重建 SVG)
+  function switchFocus(newId){
+    const newNode=NODES[newId];if(!newNode)return;
+    focusNode=newNode;focusNodeId=newId;
+    layout=computeLayout(focusNode);
+
+    halo1.transition().duration(450).ease(d3.easeCubicInOut).attr("stroke",focusNode.color);
+    halo2.transition().duration(450).ease(d3.easeCubicInOut).attr("stroke",focusNode.color);
+    halo3.transition().duration(450).ease(d3.easeCubicInOut).attr("stroke",focusNode.color);
+    centerDot.transition().duration(450).ease(d3.easeCubicInOut)
+      .attr("fill",focusNode.color)
+      .style("filter","drop-shadow(0 0 36px "+focusNode.color+") drop-shadow(0 0 12px "+focusNode.color+")");
+    centerLabel.transition().duration(450).ease(d3.easeCubicInOut)
+      .attr("fill",focusNode.color).text(focusNode.name);
+    centerMeta.text(focusNode.modality+" · 点击 "+focusNode.clicks+" 次");
+
+    scanLayer.selectAll("*").remove();
+    if(focusNode.clicks>0){
+      drawScan(scanLayer,{sx:cx,sy:cy,id:focusNode.id,color:focusNode.color},focusNode.clicks);
+    }
+    drawSatellites();
+    renderFocusPanel(focusNode,layout.relatedScored);
+
+    // 通知 React 父级 (Tab 高亮同步)
+    if(window.parent!==window){
+      window.parent.postMessage({type:"modeChanged",mode:"focus",nodeId:newId},"*");
+    }
+  }
+
+  // 暴露给外部 switchMode 调用
+  svgSel.node().__focusSwitch=switchFocus;
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODE 3: LATEST — 时间驱动热力散点
+// 位置纯由时间决定: x = recency 时间轴 + cluster 偏移
+//                  y = collision force jitter
+// 颜色纯由时间决定: 越新 → 暖橙/金, 越久 → 紫/蓝隐入背景
+// 无连线，底部极光时间梯度条
+// ══════════════════════════════════════════════════════════════
+function renderLatest(svgSel){
+  svgSel.call(d3.zoom().scaleExtent([0.3,3]).on("zoom",e=>{
+    svgSel.select("g").attr("transform",e.transform);
+  }));
+  g=svgSel.append("g");
+  const mainG=g;
+  timeGradient.style.display="flex";
+
+  const margin={top:70,right:90,bottom:120,left:90};
+  const innerW=W()-margin.left-margin.right;
+  const innerH=H()-margin.top-margin.bottom;
+
+  function getDays(n){
+    if(!n.mtime)return 999;
+    const d=new Date(n.mtime);
+    if(isNaN(d.getTime()))return 999;
+    return(Date.now()-d.getTime())/86400000;
+  }
+
+  const daysAgo=NODES.map(getDays);
+  const maxDays=Math.min(Math.max(...daysAgo,1),365);
+
+  // 极光时间冷暖渐变 (紫蓝 → 暖橙金)
+  const warmth=d3.scaleLinear()
+    .domain([0,0.25,0.55,0.8,1])
+    .range(["#3a3050","#5a4a7a","#8a5a80","#c87840","#f0b060"])
+    .clamp(true);
+
+  // 簇偏移 (避免完全重叠成一团，但 cluster 信息只用作 y 微调)
+  const clusterIds=[...new Set(NODES.map(n=>n.cluster))].sort();
+  const clusterYOffset={};
+  clusterIds.forEach((cid,i)=>{
+    clusterYOffset[cid]=((i/Math.max(1,clusterIds.length-1))-0.5)*innerH*0.6;
+  });
+
+  // 初始位置: x = recency, y = clusterOffset + jitter
+  const cy0=margin.top+innerH/2;
+  const placed=NODES.map(n=>{
+    const days=getDays(n);
+    const recency=1-Math.min(days,maxDays)/maxDays;
+    return {
+      n:n,
+      recency:recency,
+      tx:margin.left+innerW*(0.08+0.84*recency),
+      ty:cy0+clusterYOffset[n.cluster]+(Math.sin(n.id*1.7)*innerH*0.08)
+    };
+  });
+
+  // Collision force 散开重叠
+  const sim=d3.forceSimulation(placed.map(p=>({...p,x:p.tx,y:p.ty})))
+    .force("x",d3.forceX(d=>d.tx).strength(0.45))
+    .force("y",d3.forceY(d=>d.ty).strength(0.18))
+    .force("collide",d3.forceCollide(d=>3+d.recency*5).strength(0.85))
+    .stop();
+  for(let i=0;i<160;i++)sim.tick();
+  const layout=sim.nodes();
+
+  const scanLayer=mainG.append("g");
+  const nodeG=mainG.append("g");
+
+  layout.forEach(p=>{
+    const n=p.n,rec=p.recency;
+    const color=warmth(rec);
+    const opacity=0.15+rec*0.78;
+    const radius=2.2+rec*5.8;
+    const nx=p.x,ny=p.y;
+
+    const ng=nodeG.append("g").attr("class","node-group").datum(n).style("cursor","pointer");
+    // 高 recency 节点带光晕环
+    if(rec>0.4){
+      ng.append("circle").attr("cx",nx).attr("cy",ny).attr("r",radius*1.9)
+        .attr("fill","none").attr("stroke",color)
+        .attr("stroke-opacity",rec*0.22)
+        .attr("stroke-width",1).attr("class","breathe-ring")
+        .style("animation-delay",((n.id*0.31+rec*2)%3)+"s");
+    }
+    ng.append("circle").attr("cx",nx).attr("cy",ny)
+      .attr("r",radius)
+      .attr("class","node-shape")
+      .attr("fill",color)
+      .attr("opacity",hiddenClusters.has(n.cluster)?0.12:opacity)
+      .style("filter",rec>0.5?"drop-shadow(0 0 "+(5+rec*16)+"px "+color+")":"none");
+    if(rec>0.45){
+      ng.append("text").attr("x",nx).attr("y",ny-9)
+        .attr("class","node-label")
+        .attr("text-anchor","middle").attr("fill",color)
+        .attr("font-size","7px")
+        .attr("opacity",hiddenClusters.has(n.cluster)?0.08:rec*0.7)
+        .text(n.name);
+    }
+    ng.on("mouseover",(e)=>showTooltip(e,n))
+      .on("mousemove",moveTooltip).on("mouseout",hideTooltip)
+      .on("click",(e)=>{e.stopPropagation();switchMode("focus",n.id);});
+
+    if(n.clicks>0){
+      drawScan(scanLayer,{sx:nx,sy:ny,id:n.id,color:color},n.clicks);
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODE 4: TIMELINE — 月份星团 + 月增量趋势
+// 上半: 按月聚成紧凑圆形星团 (force collision 防重叠)
+// 下半: 各分类月增量曲线 + 面积填充
+// 无连线
+// ══════════════════════════════════════════════════════════════
+function renderTimeline(svgSel){
+  g=svgSel.append("g");
+  const mainG=g;
+
+  const margin={top:40,right:50,bottom:200,left:60};
+  const swarmH=H()*0.40;
+  const chartTop=margin.top+swarmH+30;
+  const chartBottom=H()-60;
+
+  // ── Month bins ─────────────────────────────────
+  const now=new Date();
+  const months=[],monthKeys=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    months.push({label:(d.getMonth()+1)+"月",year:d.getFullYear(),month:d.getMonth(),
+      key:d.getFullYear()*12+d.getMonth()});
+    monthKeys.push(d.getFullYear()*12+d.getMonth());
+  }
+
+  function getMonthKey(n){
+    if(!n.mtime)return monthKeys[0];
+    const d=new Date(n.mtime);
+    if(isNaN(d.getTime()))return monthKeys[0];
+    return d.getFullYear()*12+d.getMonth();
+  }
+
+  const bins={};monthKeys.forEach(k=>bins[k]=[]);
+  NODES.forEach(n=>{
+    const k=getMonthKey(n);
+    if(bins[k]!==undefined)bins[k].push(n);
+    else{
+      const nearest=monthKeys.reduce((a,b)=>Math.abs(b-k)<Math.abs(a-k)?b:a);
+      if(!bins[nearest])bins[nearest]=[];
+      bins[nearest].push(n);
+    }
+  });
+
+  const xScale=d3.scalePoint().domain(months.map((_,i)=>i))
+    .range([margin.left,W()-margin.right]).padding(0.5);
+
+  // ── 上半: 紧凑圆形星团 (force collision) ──────
+  const swarmG=mainG.append("g");
+  const scanLayer=mainG.append("g");
+  const swarmCY=margin.top+swarmH/2;
+  const swarmMaxR=Math.min(swarmH*0.42,xScale.step()*0.42);
+
+  months.forEach((m,i)=>{
+    const bx=xScale(i);
+    const binNodes=bins[m.key]||[];
+    // 初始: 在 (bx, swarmCY) 周围 jitter
+    const sim=d3.forceSimulation(binNodes.map((n,j)=>({
+      n:n,
+      x:bx+(Math.cos(j*1.7)*8),
+      y:swarmCY+(Math.sin(j*1.7)*8)
+    })))
+      .force("x",d3.forceX(bx).strength(0.28))
+      .force("y",d3.forceY(swarmCY).strength(0.28))
+      .force("collide",d3.forceCollide(4.2).strength(0.95))
+      .force("bound",alpha=>{
+        // 限制在以 (bx, swarmCY) 为中心、半径 swarmMaxR 的圆内
+        sim.nodes().forEach(p=>{
+          const dx=p.x-bx,dy=p.y-swarmCY;
+          const d=Math.sqrt(dx*dx+dy*dy);
+          if(d>swarmMaxR){
+            const k=swarmMaxR/d;
+            p.x=bx+dx*k;
+            p.y=swarmCY+dy*k;
+          }
+        });
+      })
+      .stop();
+    for(let k=0;k<180;k++)sim.tick();
+    const placed=sim.nodes();
+
+    placed.forEach(p=>{
+      const n=p.n;
+      const muted=hiddenClusters.has(n.cluster);
+      const ng=swarmG.append("g").attr("class","node-group").datum(n).style("cursor","pointer");
+      // 月份内的呼吸光环 (淡淡的)
+      ng.append("circle").attr("cx",p.x).attr("cy",p.y).attr("r",5.5)
+        .attr("fill","none").attr("stroke",n.color)
+        .attr("stroke-opacity",muted?0:0.18)
+        .attr("stroke-width",0.7).attr("class","breathe-ring")
+        .style("animation-delay",((n.id*0.29)%3.2)+"s");
+      ng.append("circle").attr("cx",p.x).attr("cy",p.y).attr("r",3.4)
+        .attr("class","node-shape")
+        .attr("fill",n.color)
+        .attr("opacity",muted?0.12:(n.isNoise?0.22:0.88))
+        .attr("stroke","rgba(255,255,255,0.06)").attr("stroke-width",0.4);
+      ng.on("mouseover",(e)=>showTooltip(e,n))
+        .on("mousemove",moveTooltip).on("mouseout",hideTooltip)
+        .on("click",(e)=>{e.stopPropagation();switchMode("focus",n.id);});
+      if(n.clicks>0){
+        drawScan(scanLayer,{sx:p.x,sy:p.y,id:n.id,color:n.color},n.clicks);
+      }
+    });
+
+    // 月份标签
+    swarmG.append("text").attr("x",bx).attr("y",margin.top+swarmH+18)
+      .attr("text-anchor","middle").attr("fill","var(--text-muted)")
+      .attr("font-size","11px").text(m.label);
+    // 文件计数
+    swarmG.append("text").attr("x",bx).attr("y",margin.top+swarmH+34)
+      .attr("text-anchor","middle").attr("fill","var(--text-dim)")
+      .attr("font-size","9px").text(binNodes.length+" 件");
+  });
+
+  // 月份基线
+  swarmG.append("line")
+    .attr("x1",margin.left).attr("x2",W()-margin.right)
+    .attr("y1",margin.top+swarmH+4).attr("y2",margin.top+swarmH+4)
+    .attr("stroke","rgba(255,255,255,0.04)").attr("stroke-width",1)
+    .attr("stroke-dasharray","2 6");
+
+  // ── 下半: 月增量趋势 (各 cluster 曲线) ────────
+  const clusterIds=[...new Set(NODES.map(n=>n.cluster))].filter(c=>c!==-1).sort();
+  const monthDeltas=clusterIds.map(cid=>
+    months.map(m=>(bins[m.key]||[]).filter(n=>n.cluster===cid).length)
+  );
+  const maxDelta=Math.max(1,...monthDeltas.flat());
+
+  const chartY=d3.scaleLinear().domain([0,maxDelta*1.15]).range([chartBottom,chartTop]);
+  const lineX=d3.scalePoint().domain(months.map((_,i)=>i))
+    .range([margin.left,W()-margin.right]).padding(0.5);
+  const chartG=mainG.append("g");
+
+  clusterIds.forEach((cid,k)=>{
+    const muted=hiddenClusters.has(cid);
+    const color=COLORS[cid%COLORS.length];
+    const points=months.map((m,i)=>({
+      x:lineX(i),
+      y:chartY(monthDeltas[k][i]),
+      count:monthDeltas[k][i]
+    }));
+    const line=d3.line().x(d=>d.x).y(d=>d.y).curve(d3.curveMonotoneX);
+    const area=d3.area().x(d=>d.x).y0(chartBottom).y1(d=>d.y).curve(d3.curveMonotoneX);
+    chartG.append("path").datum(points).attr("d",area)
+      .attr("fill",color).attr("fill-opacity",muted?0.01:0.06);
+    chartG.append("path").datum(points).attr("d",line)
+      .attr("fill","none").attr("stroke",color)
+      .attr("stroke-width",1.6).attr("stroke-opacity",muted?0.08:0.70)
+      .style("filter","drop-shadow(0 0 4px "+color+")");
+    // 末端节点
+    const last=points[points.length-1];
+    chartG.append("circle").attr("cx",last.x).attr("cy",last.y).attr("r",3.5)
+      .attr("fill",color).attr("opacity",muted?0.08:0.9)
+      .style("filter","drop-shadow(0 0 8px "+color+")");
+  });
+
+  // 基线 + 说明
+  chartG.append("line").attr("x1",margin.left).attr("x2",W()-margin.right)
+    .attr("y1",chartBottom).attr("y2",chartBottom)
+    .attr("stroke","rgba(255,255,255,0.06)").attr("stroke-width",1);
+  chartG.append("text").attr("x",W()/2).attr("y",chartBottom+28)
+    .attr("text-anchor","middle").attr("fill","var(--text-muted)")
+    .attr("font-size","10px").text("各分类月增量趋势");
+}
+
+// ══════════════════════════════════════════════════════════════
+// COMMUNICATION
+// ══════════════════════════════════════════════════════════════
+window.addEventListener("message",e=>{
+  if(e.data&&e.data.type==="mode"){
+    switchMode(e.data.mode||"outliner",e.data.nodeId);
+  }
+  if(e.data&&e.data.type==="toggleCluster"){
+    toggleCluster(e.data.cluster);
+  }
+});
+
+// ── Init ───────────────────────────────────────────
+const hash=window.location.hash.replace("#","");
+const validModes=["outliner","focus","latest","timeline"];
+const initMode=validModes.includes(hash)?hash:"outliner";
+switchMode(initMode);
+
+window.addEventListener("hashchange",()=>{
+  const m=window.location.hash.replace("#","");
+  if(validModes.includes(m))switchMode(m);
+});
+})();
+</script></body></html>
